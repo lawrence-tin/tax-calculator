@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt'); // For password hashing
 const session = require('express-session'); // For session management
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 // Middleware
 app.use(express.json());
@@ -163,7 +163,7 @@ function binarySearchGrossSalary(netSalary, travelAllowance, taxYear, salaryPeri
 
 // --- API Endpoint ---
 
-app.post('/api/calculate', apiLimiter, (req, res) => {
+app.post('/api/calculate', (req, res) => {
     const {
         calculationType,
         taxYear,
@@ -182,15 +182,22 @@ app.post('/api/calculate', apiLimiter, (req, res) => {
         res.json(result);
 
     } else if (calculationType === 'backward') {
-        if (isNaN(netSalary) || netSalary <= 0) {
-            return res.status(400).json({ error: 'Invalid net salary' });
-        }
-        const result = binarySearchGrossSalary(netSalary, travelAllowance || 0, taxYear, salaryPeriod, age);
-        if (result.success) {
-            res.json(result);
-        } else {
-            res.status(500).json({ error: 'Could not calculate gross salary accurately.' });
-        }
+        // Apply rate limiter specifically for backward calculation
+        apiLimiter(req, res, (err) => {
+            if (err) {
+                // If the rate limiter middleware returns an error, send it to the user
+                return res.status(429).json({ error: 'Too many requests, please try again later or create an account.' });
+            }
+            if (isNaN(netSalary) || netSalary <= 0) {
+                return res.status(400).json({ error: 'Invalid net salary' });
+            }
+            const result = binarySearchGrossSalary(netSalary, travelAllowance || 0, taxYear, salaryPeriod, age);
+            if (result.success) {
+                res.json(result);
+            } else {
+                res.status(500).json({ error: 'Could not calculate gross salary accurately.' });
+            }
+        });
     } else {
         res.status(400).json({ error: 'Invalid calculation type' });
     }
