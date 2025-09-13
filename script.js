@@ -1,11 +1,20 @@
 // ZA Tax Calculator - JavaScript functionality
 document.addEventListener('DOMContentLoaded', function() {
 
+    // --- Hamburger Menu Logic ---
+    const hamburger = document.querySelector('.hamburger-menu');
+    const nav = document.querySelector('nav');
+
+    hamburger.addEventListener('click', () => {
+        nav.classList.toggle('responsive');
+    });
+
     // --- UI Interaction Logic ---
 
     // Tab switching functionality (for main calculator tabs)
     const mainTabs = document.querySelectorAll('.card-header .tabs .tab');
     const mainTabContents = document.querySelectorAll('.tab-content');
+    
 
     mainTabs.forEach(tab => {
         tab.addEventListener('click', () => {
@@ -14,8 +23,20 @@ document.addEventListener('DOMContentLoaded', function() {
             mainTabContents.forEach(c => c.classList.remove('active'));
             tab.classList.add('active');
             document.getElementById(`${tabId}-tab`).classList.add('active');
+
+            // Hide results container when switching tabs
+            resultsContainer.style.display = 'none';
+
+            // Show/hide pricing section based on tab
+            if (tabId === 'backward') {
+                // No longer showing pricing section here
+            } else {
+                // No longer hiding pricing section here
+            }
         });
     });
+
+    
 
     // Accordion functionality for FAQ
     const accordionItems = document.querySelectorAll('.accordion-item');
@@ -39,6 +60,54 @@ document.addEventListener('DOMContentLoaded', function() {
                 item.querySelector('.accordion-icon').textContent = '×';
             }
         });
+    });
+
+    // --- Modal Logic ---
+    const authModalOverlay = document.getElementById('auth-modal-overlay');
+    const loginBtn = document.getElementById('login-btn');
+    const registerBtn = document.getElementById('register-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+
+    function openModal() {
+        authModalOverlay.style.display = 'flex';
+    }
+
+    function closeModal() {
+        authModalOverlay.style.display = 'none';
+    }
+
+    loginBtn.addEventListener('click', () => {
+        openModal();
+        switchForm('login');
+    });
+
+    registerBtn.addEventListener('click', () => {
+        openModal();
+        switchForm('signup');
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+        try {
+            const response = await fetch('/api/logout', { method: 'POST' });
+            const result = await response.json();
+            if (response.ok) {
+                alert(result.message);
+                updateUsageCount(); // Update UI after logout
+            } else {
+                alert(result.error);
+            }
+        } catch (error) {
+            console.error('Logout error:', error);
+            alert('An unexpected error occurred during logout.');
+        }
+    });
+
+    modalCloseBtn.addEventListener('click', closeModal);
+    authModalOverlay.addEventListener('click', (e) => {
+        if (e.target === authModalOverlay) {
+            closeModal();
+        }
     });
 
     // --- Form Submission and API Calls ---
@@ -84,7 +153,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     const resultsContainer = document.getElementById('results-container');
-    const signupSection = document.getElementById('signup-section');
 
     async function performCalculation(data) {
         try {
@@ -99,10 +167,14 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!response.ok) {
                 if (response.status === 429) {
                     resultsContainer.style.display = 'none'; // Hide results
-                    signupSection.style.display = 'block'; // Show signup form
-                    // Switch to signup tab by default when rate limit hit
-                    switchForm('signup');
-                    alert(result.error); // Keep alert for now, will be replaced by UI
+                    const backwardForm = document.getElementById('backward-form');
+                    const limitMessage = document.getElementById('limit-message');
+
+                    backwardForm.querySelector('button[type="submit"]').disabled = true;
+                    backwardForm.querySelector('button[type="submit"]').textContent = 'Limit Reached';
+                    limitMessage.style.display = 'block';
+                    window.location.href = 'pricing.html';
+
                 } else {
                     alert(`Error: ${result.error || 'Calculation failed'}`);
                 }
@@ -117,9 +189,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 result.uif,
                 result.net,
                 result.annualTaxableIncome,
-                data.taxYear
+                data.taxYear,
+                data.calculationType
             );
-            signupSection.style.display = 'none'; // Hide signup/login form if calculation is successful
 
         } catch (error) {
             console.error('Calculation error:', error);
@@ -215,8 +287,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (response.ok) {
                 alert(result.message || 'Login successful!');
-                signupSection.style.display = 'none'; // Hide signup/login form on success
-                // Optionally, enable calculations or redirect
+                closeModal(); // Close modal on successful login
+                updateUsageCount(); // Update UI after login
             } else {
                 alert(result.error || 'Login failed.');
             }
@@ -229,13 +301,50 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- Results Display ---
 
-    function displayResults(basic, travel, gross, paye, uif, net, annualTaxableIncome, taxYear) {
+    function displayResults(basic, travel, gross, paye, uif, net, annualTaxableIncome, taxYear, calculationType) {
         document.getElementById('result-basic').textContent = formatCurrency(basic);
         document.getElementById('result-travel').textContent = formatCurrency(travel);
         document.getElementById('result-gross').textContent = formatCurrency(gross);
         document.getElementById('result-paye').textContent = formatCurrency(paye);
         document.getElementById('result-uif').textContent = formatCurrency(uif);
         document.getElementById('result-net').textContent = formatCurrency(net);
+
+        const resultsSummary = document.querySelector('.results-summary');
+        const basicResultItem = document.getElementById('result-basic').parentElement;
+        const travelResultItem = document.getElementById('result-travel').parentElement;
+        const grossResultItem = document.getElementById('result-gross').parentElement;
+        const payeResultItem = document.getElementById('result-paye').parentElement;
+        const uifResultItem = document.getElementById('result-uif').parentElement;
+        const netResultItem = document.getElementById('result-net').parentElement;
+
+        // Reset all to non-total
+        basicResultItem.classList.remove('total');
+        grossResultItem.classList.remove('total');
+        netResultItem.classList.remove('total');
+
+        if (calculationType === 'backward') {
+            grossResultItem.style.display = 'none';
+            basicResultItem.classList.add('total');
+
+            // Reorder for backward: Net, Travel, PAYE, UIF, Basic
+            resultsSummary.appendChild(netResultItem);
+            resultsSummary.appendChild(travelResultItem);
+            resultsSummary.appendChild(payeResultItem);
+            resultsSummary.appendChild(uifResultItem);
+            resultsSummary.appendChild(basicResultItem);
+
+        } else {
+            grossResultItem.style.display = '';
+            netResultItem.classList.add('total');
+            
+            // Reorder for forward: Basic, Travel, Gross, PAYE, UIF, Net
+            resultsSummary.appendChild(basicResultItem);
+            resultsSummary.appendChild(travelResultItem);
+            resultsSummary.appendChild(grossResultItem);
+            resultsSummary.appendChild(payeResultItem);
+            resultsSummary.appendChild(uifResultItem);
+            resultsSummary.appendChild(netResultItem);
+        }
         
         const travelNote = document.querySelector('.travel-allowance-note');
         if (travel > 0) {

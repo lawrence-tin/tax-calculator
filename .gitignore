@@ -1,5 +1,6 @@
 # Dependencies
-/node_modules
+/.env
+node_modules
 
 # Log files
 npm-debug.log*

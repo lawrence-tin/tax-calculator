@@ -1,5 +1,5 @@
-
 const express = require('express');
+require('dotenv').config();
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs').promises; // For file system operations
@@ -7,7 +7,12 @@ const bcrypt = require('bcrypt'); // For password hashing
 const session = require('express-session'); // For session management
 
 const app = express();
+app.set('trust proxy', 1); // Enable trust proxy
 const port = process.env.PORT || 3000;
+
+// In-memory store for anonymous usage tracking
+const anonymousUsage = new Map();
+const ANONYMOUS_USAGE_LIMIT = 5;
 
 // Middleware
 app.use(express.json());
@@ -161,7 +166,19 @@ function binarySearchGrossSalary(netSalary, travelAllowance, taxYear, salaryPeri
 }
 
 
+const { createCheckoutSession } = require('./payment');
+
 // --- API Endpoint ---
+
+app.post('/api/create-checkout-session', async (req, res) => {
+    const { priceId } = req.body;
+    try {
+        const session = await createCheckoutSession(priceId);
+        res.json({ id: session.id });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to create checkout session' });
+    }
+});
 
 app.post('/api/calculate', (req, res) => {
     const {
@@ -182,22 +199,27 @@ app.post('/api/calculate', (req, res) => {
         res.json(result);
 
     } else if (calculationType === 'backward') {
-        // Apply rate limiter specifically for backward calculation
-        apiLimiter(req, res, (err) => {
-            if (err) {
-                // If the rate limiter middleware returns an error, send it to the user
-                return res.status(429).json({ error: 'Too many requests, please try again later or create an account.' });
-            }
-            if (isNaN(netSalary) || netSalary <= 0) {
-                return res.status(400).json({ error: 'Invalid net salary' });
-            }
-            const result = binarySearchGrossSalary(netSalary, travelAllowance || 0, taxYear, salaryPeriod, age);
-            if (result.success) {
-                res.json(result);
-            } else {
-                res.status(500).json({ error: 'Could not calculate gross salary accurately.' });
-            }
-        });
+        // IP-based rate limiting for anonymous users
+        // const ip = req.ip;
+        // const usage = anonymousUsage.get(ip) || 0;
+
+        // if (usage >= ANONYMOUS_USAGE_LIMIT) {
+        //     return res.status(429).json({ error: 'You have reached your limit of 3 free backward calculations. Please register to continue.' });
+        // }
+
+        if (isNaN(netSalary) || netSalary <= 0) {
+            return res.status(400).json({ error: 'Invalid net salary' });
+        }
+
+        const result = binarySearchGrossSalary(netSalary, travelAllowance || 0, taxYear, salaryPeriod, age);
+        
+        if (result.success) {
+            // Increment usage count for anonymous users
+            // anonymousUsage.set(ip, usage + 1);
+            res.json(result);
+        } else {
+            res.status(500).json({ error: 'Could not calculate gross salary accurately.' });
+        }
     } else {
         res.status(400).json({ error: 'Invalid calculation type' });
     }
@@ -297,9 +319,31 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
+app.get('/api/usage', (req, res) => {
+    if (req.session.userId) {
+        // For now, logged-in users have unlimited calculations
+        res.json({ remaining: 10000 }); // A large number to represent unlimited
+    } else {
+        const ip = req.ip;
+        const usage = anonymousUsage.get(ip) || 0;
+        res.json({ remaining: ANONYMOUS_USAGE_LIMIT - usage });
+    }
+});
+
+app.post('/api/logout', (req, res) => {
+    req.session.destroy(err => {
+        if (err) {
+            return res.status(500).json({ error: 'Could not log out, please try again.' });
+        }
+        res.status(200).json({ message: 'Logged out successfully' });
+    });
+});
+
 
 // --- Server ---
 
 app.listen(port, () => {
     console.log(`Server running at http://localhost:${port}`);
 });
+
+module.exports = app;

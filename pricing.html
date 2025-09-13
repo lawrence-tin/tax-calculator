@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - ZA Tax Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pricing.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-left">
+                <div class="logo">
+                    <img src="logo.png" alt="ZA Tax Calculator Logo" width="40" height="40">
+                    <h1>ProTax Calculator</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html#calculator">Calculator</a></li>
+                        <li><a href="index.html#about">About</a></li>
+                        <li><a href="index.html#faq">FAQ</a></li>
+                        <li><a href="pricing.html">Pricing</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="auth-buttons">
+                    <button class="btn btn-secondary" id="login-btn">Login</button>
+                    <button class="btn btn-primary" id="register-btn">Register</button>
+                    <button class="btn btn-danger" id="logout-btn" style="display: none;">Logout</button>
+                </div>
+                <div class="hamburger-menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="pricing-hero">
+            <div class="container">
+                <h2>Find the Perfect Plan for Your Needs</h2>
+                <p>Whether you're an individual, a professional accountant, or a firm, we have a plan that fits.</p>
+            </div>
+        </section>
+
+        <section class="pricing-page">
+            <div class="container">
+                <div class="pricing-section" id="pricing-section">
+                    <div class="pricing-tabs">
+                        <button class="pricing-tab active" data-content="credits"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.5 4.16667H2.5C2.04083 4.16667 1.66667 4.54083 1.66667 5V15C1.66667 15.4592 2.04083 15.8333 2.5 15.8333H17.5C17.9592 15.8333 18.3333 15.4592 18.3333 15V5C18.3333 4.54083 17.9592 4.16667 17.5 4.16667Z" stroke="#0DB3A6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.1667 8.33333H15.8333" stroke="#0DB3A6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Credits</button>
+                        <button class="pricing-tab" data-content="subscriptions"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 18.3333C14.6024 18.3333 18.3333 14.6024 18.3333 10C18.3333 5.39763 14.6024 1.66667 10 1.66667C5.39763 1.66667 1.66667 5.39763 1.66667 10C1.66667 14.6024 5.39763 18.3333 10 18.3333Z" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 7.5H7.5V12.5L12.5 15V7.5Z" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Subscriptions</button>
+                        <button class="pricing-tab" data-content="lifetime"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 1.66667L12.5833 6.89167L18.3333 7.725L14.1667 11.7833L15.1667 17.5L10 14.8L4.83333 17.5L5.83333 11.7833L1.66667 7.725L7.41667 6.89167L10 1.66667Z" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Lifetime</button>
+                    </div>
+                    <div id="credits-content" class="pricing-content">
+                        <h3>Pay as you go Credits</h3>
+                        <p>Purchase credits when you need them. 1 Reverse Calculation = 1 Credit</p>
+                        <div class="pricing-grid">
+                            <div class="price-card" data-price-id="price_123_starter">
+                                <h4>Starter Pack</h4>
+                                <div class="price">R150</div>
+                                <div class="credits">10 Credits</div>
+                                <ul>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 10 Reverse Calculations</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Never expires</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Instant access</li>
+                                </ul>
+                                <button class="btn btn-primary">Purchase Credits</button>
+                            </div>
+                            <div class="price-card" data-price-id="price_123_value">
+                                <div class="discount-badge">13% Discount</div>
+                                <h4>Value Pack</h4>
+                                <div class="price">R650</div>
+                                <div class="credits">50 Credits</div>
+                                <div class="original-price">R750</div>
+                                <ul>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 50 Reverse Calculations</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Never expires</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Save R100</li>
+                                </ul>
+                                <button class="btn btn-primary">Purchase Credits</button>
+                            </div>
+                            <div class="price-card" data-price-id="price_123_power">
+                                <h4>Power Pack</h4>
+                                <div class="price">R2,750</div>
+                                <div class="credits">250 Credits</div>
+                                <div class="original-price">R3,750</div>
+                                <ul>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 250 Reverse Calculations</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Never expires</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Save R1,000</li>
+                                </ul>
+                                <button class="btn btn-primary">Purchase Credits</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="subscriptions-content" class="pricing-content" style="display: none;">
+                        <h3>Choose your subscription plan</h3>
+                        <div class="billing-toggle">
+                            <span>Monthly</span>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider round"></span>
+                            </label>
+                            <span>Annual (10% off)</span>
+                        </div>
+                        <div class="pricing-grid">
+                            <div class="price-card" data-price-id="price_123_freemium">
+                                <h4>Freemium</h4>
+                                <div class="price">Free</div>
+                                <div class="credits">Perfect for getting started</div>
+                                <ul>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Unlimited Forward Calculations</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 5 Reverse Calculations per IP</li>
+                                </ul>
+                                <button class="btn btn-secondary">Get Started Free</button>
+                            </div>
+                            <div class="price-card" data-price-id="price_123_solo">
+                                <div class="discount-badge">Most Popular</div>
+                                <h4>Solo Professional</h4>
+                                <div class="price">R299</div>
+                                <div class="credits">per month</div>
+                                <div class="original-price">Best for: Professional Accountants, Business Owners</div>
+                                <ul>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> All Freemium features</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 1 User</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Client Portal (up to 25 clients)</li>
+                                </ul>
+                                <button class="btn btn-primary">Start Solo Plan</button>
+                            </div>
+                            <div class="price-card" data-price-id="price_123_firm">
+                                <h4>Firm</h4>
+                                <div class="price">R799</div>
+                                <div class="credits">per month</div>
+                                <div class="original-price">Best for: Small to Medium Firms</div>
+                                <ul>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> All Solo Professional features</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Up to 5 Users</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Client Portal (up to 100 clients)</li>
+                                </ul>
+                                <button class="btn btn-primary">Start Firm Plan</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="lifetime-content" class="pricing-content" style="display: none;">
+                        <h3>Limited Time Lifetime Deal</h3>
+                        <p>One-time payment for lifetime access to all features</p>
+                        <div class="pricing-grid">
+                            <div class="price-card" style="max-width: 400px; margin: 0 auto;" data-price-id="price_123_lifetime">
+                                <div class="discount-badge">Limited Time Offer</div>
+                                <h4>Early Adopters</h4>
+                                <div class="price">R34,999</div>
+                                <div class="credits">One-time payment &bull; Lifetime access</div>
+                                <ul>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> All Firm tier features</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Unlimited Users</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Unlimited Reverse Calculations</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Priority Support</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Future Updates Included</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> No Monthly Fees Ever</li>
+                                </ul>
+                                <button class="btn btn-primary"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org.2000/svg"><path d="M8 1.66667L9.75 6.25L14.1667 7.08333L11.0833 10.0833L11.8333 14.5L8 12.25L4.16667 14.5L4.91667 10.0833L1.83333 7.08333L6.25 6.25L8 1.66667Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Claim Lifetime Deal</button>
+                                <div class="money-back-guarantee"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.6667 6.66667H3.33333C2.59695 6.66667 2 7.26362 2 8V12.6667C2 13.403 2.59695 14 3.33333 14H12.6667C13.403 14 14 13.403 14 12.6667V8C14 7.26362 13.403 6.66667 12.6667 6.66667Z" stroke="#B47509" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 6.66667V4.66667C4 3.19391 5.19391 2 6.66667 2H9.33333C10.8061 2 12 3.19391 12 4.66667V6.66667" stroke="#B47509" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> 30-day money-back guarantee</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <img src="logo.png" alt="ZA Tax Calculator Logo" width="30" height="30">
+                    <span>ZA Tax Calculator</span>
+                </div>
+                <p class="disclaimer">This calculator is for informational purposes only. While we strive for accuracy, please consult a tax professional for advice specific to your situation.</p>
+                <p class="copyright">© 2025 ZA Tax Calculator. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="pricing.js"></script>
+</body>
+</html>
