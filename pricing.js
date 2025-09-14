@@ -33,30 +33,22 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelector('.pricing-tab[data-content="credits"]').click();
 
     // --- Payment Logic ---
-    const stripe = Stripe(process.env.STRIPE_PUBLIC_KEY);
-
-    async function handleCheckout(priceId) {
+    async function handlePayment(amount, itemName) {
         try {
-            const response = await fetch('/api/create-checkout-session', {
+            const response = await fetch('/api/generate-payment-form', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ priceId }),
+                body: JSON.stringify({ amount, itemName }),
             });
 
-            const session = await response.json();
-
-            const result = await stripe.redirectToCheckout({
-                sessionId: session.id,
-            });
-
-            if (result.error) {
-                alert(result.error.message);
-            }
+            const formHtml = await response.text();
+            const newWindow = window.open();
+            newWindow.document.write(formHtml);
         } catch (error) {
-            console.error('Error during checkout:', error);
-            alert('An error occurred during checkout. Please try again.');
+            console.error('Error during payment:', error);
+            alert('An error occurred during payment. Please try again.');
         }
     }
 
@@ -64,9 +56,10 @@ document.addEventListener('DOMContentLoaded', function() {
     purchaseButtons.forEach(button => {
         button.addEventListener('click', () => {
             const priceCard = button.closest('.price-card');
-            const priceId = priceCard.dataset.priceId; // You need to add data-price-id attribute to your price cards in HTML
-            if (priceId) {
-                handleCheckout(priceId);
+            const amount = priceCard.querySelector('.price').textContent.replace(/[^0-9.]/g, '');
+            const itemName = priceCard.querySelector('h4').textContent;
+            if (amount && itemName) {
+                handlePayment(amount, itemName);
             }
         });
     });

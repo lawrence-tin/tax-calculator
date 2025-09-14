@@ -166,17 +166,42 @@ function binarySearchGrossSalary(netSalary, travelAllowance, taxYear, salaryPeri
 }
 
 
-const { createCheckoutSession } = require('./payment');
+const { createPayFastForm, verifyItn } = require('./payfastUtils');
 
 // --- API Endpoint ---
 
-app.post('/api/create-checkout-session', async (req, res) => {
-    const { priceId } = req.body;
+app.post('/api/generate-payment-form', (req, res) => {
+    const { amount, itemName } = req.body;
+    const paymentData = {
+        amount,
+        item_name: itemName,
+    };
+
+    const form = createPayFastForm(
+        paymentData,
+        process.env.PAYFAST_MERCHANT_ID,
+        process.env.PAYFAST_MERCHANT_KEY,
+        `${process.env.YOUR_DOMAIN}/success.html`,
+        `${process.env.YOUR_DOMAIN}/cancel.html`,
+        `${process.env.YOUR_DOMAIN}/api/payfast-itn`
+    );
+    res.send(form);
+});
+
+app.post('/api/payfast-itn', async (req, res) => {
     try {
-        const session = await createCheckoutSession(priceId);
-        res.json({ id: session.id });
+        const result = await verifyItn(
+            req.body,
+            process.env.PAYFAST_MERCHANT_ID,
+            process.env.PAYFAST_MERCHANT_KEY,
+            process.env.PAYFAST_PASSPHRASE
+        );
+        // ITN verification successful, update your database or perform other actions
+        res.status(200).send('OK');
     } catch (error) {
-        res.status(500).json({ error: 'Failed to create checkout session' });
+        // ITN verification failed
+        console.error('ITN Error:', error.message);
+        res.status(500).send('Error');
     }
 });
 
