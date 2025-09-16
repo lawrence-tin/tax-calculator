@@ -112,7 +112,6 @@
 
 .price-card .original-price {
     color: var(--gray-400);
-    text-decoration: line-through;
     margin-top: -1rem;
     margin-bottom: 1.5rem;
 }

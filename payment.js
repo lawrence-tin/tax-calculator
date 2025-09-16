@@ -1,24 +1,31 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+document.addEventListener('DOMContentLoaded', function () {
+    const purchaseButtons = document.querySelectorAll('.price-card button');
 
-async function createCheckoutSession(priceId) {
-    try {
-        const session = await stripe.checkout.sessions.create({
-            payment_method_types: ['card'],
-            line_items: [
-                {
-                    price: priceId,
-                    quantity: 1,
-                },
-            ],
-            mode: 'subscription',
-            success_url: `${process.env.YOUR_DOMAIN}/success.html`,
-            cancel_url: `${process.env.YOUR_DOMAIN}/cancel.html`,
+    purchaseButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const priceCard = this.closest('.price-card');
+            const itemName = priceCard.querySelector('h4').textContent;
+            const amount = this.dataset.price;
+
+            if (amount) {
+                fetch('/api/generate-payment-form', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ amount, itemName })
+                })
+                .then(response => response.text())
+                .then(formHtml => {
+                    const formContainer = document.createElement('div');
+                    formContainer.innerHTML = formHtml;
+                    document.body.appendChild(formContainer);
+                    document.getElementById('payfast-form').submit();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            }
         });
-        return session;
-    } catch (error) {
-        console.error('Error creating checkout session:', error);
-        throw error;
-    }
-}
-
-module.exports = { createCheckoutSession };
+    });
+});

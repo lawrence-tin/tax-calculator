@@ -1,66 +1,76 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
+    const tabs = document.querySelectorAll('.pricing-tab');
+    const contents = document.querySelectorAll('.pricing-content');
 
-    // --- Hamburger Menu Logic ---
-    const hamburger = document.querySelector('.hamburger-menu');
-    const nav = document.querySelector('nav');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function () {
+            // Deactivate all tabs and contents
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.style.display = 'none');
 
-    hamburger.addEventListener('click', () => {
-        nav.classList.toggle('responsive');
-    });
+            // Activate the clicked tab
+            this.classList.add('active');
 
-    // --- Billing Toggle Logic ---
-    // Tab switching for pricing section
-    const pricingTabs = document.querySelectorAll('.pricing-tab');
-    const pricingContents = document.querySelectorAll('.pricing-content');
-
-    pricingTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            pricingTabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-
-            const selectedContent = tab.getAttribute('data-content');
-            pricingContents.forEach(content => {
-                if (content.id === `${selectedContent}-content`) {
-                    content.style.display = 'block';
-                } else {
-                    content.style.display = 'none';
-                }
-            });
-        });
-    });
-
-    // Set initial state for pricing tabs
-    document.querySelector('.pricing-tab[data-content="credits"]').click();
-
-    // --- Payment Logic ---
-    async function handlePayment(amount, itemName) {
-        try {
-            const response = await fetch('/api/generate-payment-form', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ amount, itemName }),
-            });
-
-            const formHtml = await response.text();
-            const newWindow = window.open();
-            newWindow.document.write(formHtml);
-        } catch (error) {
-            console.error('Error during payment:', error);
-            alert('An error occurred during payment. Please try again.');
-        }
-    }
-
-    const purchaseButtons = document.querySelectorAll('.btn-primary');
-    purchaseButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const priceCard = button.closest('.price-card');
-            const amount = priceCard.querySelector('.price').textContent.replace(/[^0-9.]/g, '');
-            const itemName = priceCard.querySelector('h4').textContent;
-            if (amount && itemName) {
-                handlePayment(amount, itemName);
+            // Display the corresponding content
+            const contentId = this.getAttribute('data-content');
+            const activeContent = document.getElementById(contentId + '-content');
+            if (activeContent) {
+                activeContent.style.display = 'block';
             }
         });
+    });
+
+    const billingToggle = document.querySelector('.billing-toggle input');
+    const soloPrice = document.querySelector('[data-price-id="price_123_solo"] .price');
+    const firmPrice = document.querySelector('[data-price-id="price_123_firm"] .price');
+    const soloCredits = document.querySelector('[data-price-id="price_123_solo"] .credits');
+    const firmCredits = document.querySelector('[data-price-id="price_123_firm"] .credits');
+    const soloButton = document.querySelector('[data-price-id="price_123_solo"] button');
+    const firmButton = document.querySelector('[data-price-id="price_123_firm"] button');
+
+
+    const monthlyPrices = {
+        solo: 299,
+        firm: 799
+    };
+
+    // Set initial prices for all buttons
+    const allPurchaseButtons = document.querySelectorAll('.price-card button');
+    allPurchaseButtons.forEach(button => {
+        const priceCard = button.closest('.price-card');
+        const priceElement = priceCard.querySelector('.price');
+        if (priceElement) {
+            // Extract the number from the price string (e.g., "R150" -> 150)
+            const priceText = priceElement.textContent;
+            const price = priceText.replace(/[^0-9]/g, '');
+            if (price) {
+                button.dataset.price = price;
+            }
+        }
+    });
+
+
+    billingToggle.addEventListener('change', function() {
+        if (this.checked) {
+            // Annual pricing
+            const annualSoloPrice = Math.round(monthlyPrices.solo * 12 * 0.9);
+            const annualFirmPrice = Math.round(monthlyPrices.firm * 12 * 0.9);
+
+            soloPrice.textContent = `R${annualSoloPrice}`;
+            firmPrice.textContent = `R${annualFirmPrice}`;
+            soloCredits.textContent = 'per year';
+            firmCredits.textContent = 'per year';
+            soloButton.dataset.price = annualSoloPrice;
+            firmButton.dataset.price = annualFirmPrice;
+
+        } else {
+            // Monthly pricing
+            soloPrice.textContent = `R${monthlyPrices.solo}`;
+            firmPrice.textContent = `R${monthlyPrices.firm}`;
+            soloCredits.textContent = 'per month';
+            firmCredits.textContent = 'per month';
+            soloButton.dataset.price = monthlyPrices.solo;
+            firmButton.dataset.price = monthlyPrices.firm;
+        }
     });
 });

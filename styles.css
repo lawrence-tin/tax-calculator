@@ -833,8 +833,7 @@ footer {
 }
 
 .price-card .original-price {
-    color: var(--gray-400);
-    text-decoration: line-through;
+    color: var(--gray-600);
     margin-top: -1rem;
     margin-bottom: 1.5rem;
 }
@@ -1042,4 +1041,9 @@ input:checked + .slider:before {
     .logo h1 {
         font-size: 1.5rem;
     }
+}
+
+.price-card[data-price-id="price_123_solo"] .original-price,
+.price-card[data-price-id="price_123_firm"] .original-price {
+    color: var(--gray-600) !important;
 }
