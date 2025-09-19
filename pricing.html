@@ -33,6 +33,12 @@
                     <button class="btn btn-primary" id="register-btn">Register</button>
                     <button class="btn btn-danger" id="logout-btn" style="display: none;">Logout</button>
                 </div>
+                <div class="account-info" style="display: none;">
+                    <span id="credits-left"></span>
+                    <a href="account.html" id="account-icon">
+                        <img src="account.png" alt="Account" width="40" height="40">
+                    </a>
+                </div>
                 <div class="hamburger-menu">
                     <span class="bar"></span>
                     <span class="bar"></span>
@@ -43,6 +49,24 @@
     </header>
 
     <main>
+        <section class="test-plan-section">
+            <div class="container">
+                <h3>Test Plans</h3>
+                <form id="test-plan-form">
+                    <div class="form-group">
+                        <label for="test-plan">Select a plan to test:</label>
+                        <select id="test-plan" class="form-control">
+                            <option value="freemium">Freemium</option>
+                            <option value="solo">Solo Professional</option>
+                            <option value="firm">Firm</option>
+                            <option value="lifetime">Lifetime</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Set Test Plan</button>
+                </form>
+            </div>
+        </section>
+
         <section class="pricing-hero">
             <div class="container">
                 <h2>Find the Perfect Plan for Your Needs</h2>

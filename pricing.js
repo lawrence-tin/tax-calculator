@@ -1,4 +1,47 @@
 document.addEventListener('DOMContentLoaded', function () {
+    const loginBtn = document.getElementById('login-btn');
+    const registerBtn = document.getElementById('register-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const accountInfo = document.querySelector('.account-info');
+    const creditsLeftEl = document.getElementById('credits-left');
+
+    // --- User Status and UI Updates ---
+    fetch('/api/user-status')
+        .then(response => response.json())
+        .then(data => {
+            if (data.loggedIn) {
+                if(loginBtn) loginBtn.style.display = 'none';
+                if(registerBtn) registerBtn.style.display = 'none';
+                if(logoutBtn) logoutBtn.style.display = 'block';
+                if(accountInfo) accountInfo.style.display = 'flex';
+                if(creditsLeftEl) creditsLeftEl.textContent = `Credits: ${data.credits}`;
+
+            } else {
+                if(loginBtn) loginBtn.style.display = 'block';
+                if(registerBtn) registerBtn.style.display = 'block';
+                if(logoutBtn) logoutBtn.style.display = 'none';
+                if(accountInfo) accountInfo.style.display = 'none';
+            }
+        });
+
+    const testPlanForm = document.getElementById('test-plan-form');
+    if (testPlanForm) {
+        testPlanForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const selectedPlan = document.getElementById('test-plan').value;
+            fetch('/api/test/set-plan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plan: selectedPlan })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                window.location.href = '/account.html';
+            });
+        });
+    }
+
     const tabs = document.querySelectorAll('.pricing-tab');
     const contents = document.querySelectorAll('.pricing-content');
 

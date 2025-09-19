@@ -1,5 +1,22 @@
 /* Pricing Page Specific Styles */
 
+.test-plan-section {
+    padding: 2rem 0;
+    background-color: var(--primary-light);
+    text-align: center;
+}
+
+.test-plan-section h3 {
+    margin-bottom: 1.5rem;
+}
+
+#test-plan-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
 .pricing-hero {
     padding: 4rem 0;
     background: linear-gradient(to bottom right, white, var(--primary-light));

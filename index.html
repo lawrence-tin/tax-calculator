@@ -33,8 +33,14 @@
                 <div class="auth-buttons">
                     <button class="btn btn-secondary" id="login-btn">Login</button>
                     <button class="btn btn-primary" id="register-btn">Register</button>
-                    <button class="btn btn-danger" id="logout-btn" style="display: none;">Logout</button>
                 </div>
+                <div class="account-info" style="display: none;">
+                    <span id="credits-left"></span>
+                    <a href="account.html" id="account-icon">
+                        <img src="account.png" alt="Account" width="40" height="40">
+                    </a>
+                </div>
+                <button class="btn btn-danger" id="logout-btn" style="display: none;">Logout</button>
                 <div class="hamburger-menu">
                     <span class="bar"></span>
                     <span class="bar"></span>
@@ -381,5 +387,6 @@
     </footer>
 
     <script src="script.js"></script>
+    <script src="auth.js"></script>
 </body>
 </html>

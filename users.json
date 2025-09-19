@@ -1,6 +1,30 @@
 [
   {
     "username": "lawt90@gmail.com",
-    "password": "$2b$10$Qy7c/2l7mHs4aAcbCZXD8eZRXdmZPQVE5wUuzEJRPRS/UQ2v.3vSW"
+    "password": "$2b$10$Qy7c/2l7mHs4aAcbCZXD8eZRXdmZPQVE5wUuzEJRPRS/UQ2v.3vSW",
+    "plan": "firm",
+    "credits": 35,
+    "sub_users": [
+      {
+        "id": 1758301666170,
+        "email": "lawolly@gmail.com",
+        "credits": 15
+      }
+    ]
+  },
+  {
+    "username": "lawry.currency@gmail.com",
+    "password": "$2b$10$bpgiYQTAik9Nvu.wWBQlouEHKn6pvCcd8EWpHPAdZCcrFN7mxwnqy",
+    "plan": "freemium",
+    "credits": 0,
+    "subscriptionEndDate": null,
+    "sub_users": []
+  },
+  {
+    "username": "lawolly@gmail.com",
+    "password": "$2b$10$7HuQBqigSef7mYJLp3FPnu0Mb.I.IjnZ1vnXIKqdJ/IvSk5sQc8Ca",
+    "plan": "sub_user",
+    "credits": 15,
+    "parent_user": "lawt90@gmail.com"
   }
 ]

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="account.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-left">
+                <div class="logo">
+                    <img src="logo.png" alt="ZA Tax Calculator Logo" width="40" height="40">
+                    <h1>ProTax Calculator</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html#calculator">Calculator</a></li>
+                        <li><a href="index.html#about">About</a></li>
+                        <li><a href="index.html#faq">FAQ</a></li>
+                        <li><a href="pricing.html">Pricing</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="auth-buttons" style="display: none;">
+                    <button class="btn btn-secondary" id="login-btn">Login</button>
+                    <button class="btn btn-primary" id="register-btn">Register</button>
+                </div>
+                <div class="account-info">
+                    <span id="credits-left"></span>
+                    <a href="account.html" id="account-icon">
+                        <img src="account.png" alt="Account" width="40" height="40">
+                    </a>
+                </div>
+                <button class="btn btn-danger" id="logout-btn" style="display: none;">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="account">
+            <div class="container">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Account Information</h2>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Username:</strong> <span id="username"></span></p>
+                        <p><strong>Credits Left:</strong> <span id="credits"></span></p>
+                        <div class="buy-credits-container">
+                            <a href="pricing.html" class="btn btn-primary btn-buy-credits">Buy More Credits</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="user-management-card" style="display: none;">
+                    <div class="card-header">
+                        <h2>User Management</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul id="user-list"></ul>
+                        <form id="add-user-form">
+                            <div class="form-group">
+                                <label for="new-user-email">Add User (by email)</label>
+                                <input type="email" id="new-user-email" class="form-control" placeholder="Enter user's email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="allocated-credits">Allocate Credits</label>
+                                <input type="number" id="allocated-credits" class="form-control" value="0" min="0">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add User</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <img src="logo.png" alt="ZA Tax Calculator Logo" width="30" height="30">
+                    <span>ProTax Calculator</span>
+                </div>
+                <p class="disclaimer">This calculator is for informational purposes only. While we strive for accuracy, please consult a tax professional for advice specific to your situation.</p>
+                <p class="copyright">© 2025 ProTax Calculator. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="account.js"></script>
+</body>
+</html>

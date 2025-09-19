@@ -70,6 +70,13 @@ header .container {
     display: flex;
     align-items: center;
     gap: 1rem;
+    justify-content: flex-end;
+}
+
+.account-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
 }
 
 .logo {
@@ -248,6 +255,15 @@ nav a:hover {
 
 .btn-secondary:hover {
     background-color: var(--primary-light);
+}
+
+.btn-danger {
+    background-color: #ef4444;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #dc2626;
 }
 
 /* Results Section */
@@ -609,10 +625,6 @@ footer {
         font-size: 2rem;
     }
 
-    .auth-buttons {
-        display: none; /* Hide auth buttons in header on small screens */
-    }
-
     .form-group {
         margin-bottom: 1rem;
     }
@@ -933,6 +945,8 @@ input:checked + .slider:before {
 .auth-buttons {
     display: flex;
     gap: 1rem;
+    position: relative;
+    z-index: 101;
 }
 
 .modal-overlay {
