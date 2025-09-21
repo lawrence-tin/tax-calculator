@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pricing - ZA Tax Calculator</title>
+    <title>Pricing - ProTax Calculator</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="pricing.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,24 +49,6 @@
     </header>
 
     <main>
-        <section class="test-plan-section">
-            <div class="container">
-                <h3>Test Plans</h3>
-                <form id="test-plan-form">
-                    <div class="form-group">
-                        <label for="test-plan">Select a plan to test:</label>
-                        <select id="test-plan" class="form-control">
-                            <option value="freemium">Freemium</option>
-                            <option value="solo">Solo Professional</option>
-                            <option value="firm">Firm</option>
-                            <option value="lifetime">Lifetime</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-secondary">Set Test Plan</button>
-                </form>
-            </div>
-        </section>
-
         <section class="pricing-hero">
             <div class="container">
                 <h2>Find the Perfect Plan for Your Needs</h2>
@@ -102,7 +84,7 @@
                                 <h4>Value Pack</h4>
                                 <div class="price">R650</div>
                                 <div class="credits">50 Credits</div>
-                                <div class="original-price">R750</div>
+                                <!-- <div class="original-price">R750</div> -->
                                 <ul>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 50 Reverse Calculations</li>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Never expires</li>
@@ -114,7 +96,7 @@
                                 <h4>Power Pack</h4>
                                 <div class="price">R2,750</div>
                                 <div class="credits">250 Credits</div>
-                                <div class="original-price">R3,750</div>
+                                <!-- <div class="original-price">R3,750</div> -->
                                 <ul>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 250 Reverse Calculations</li>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Never expires</li>
@@ -153,6 +135,7 @@
                                 <div class="original-price">Best for: Professional Accountants, Business Owners</div>
                                 <ul>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> All Freemium features</li>
+                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 300 Reverse Calculations</li>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> 1 User</li>
                                 
                                 </ul>
@@ -165,6 +148,7 @@
                                 <div class="original-price">Best for: Small to Medium Firms</div>
                                 <ul>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> All Solo Professional features</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Additional 200 Reverse Calculations</li>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Up to 5 Users</li>
                                     
                                 </ul>
@@ -183,7 +167,7 @@
                                 <div class="credits">One-time payment &bull; Lifetime access</div>
                                 <ul>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> All Firm tier features</li>
-                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Limited to Users</li>
+                                    <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Limited to 10 Users</li>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Unlimited Reverse Calculations</li>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Priority Support</li>
                                     <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#0DB3A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Future Updates Included</li>
@@ -213,6 +197,5 @@
     </footer>
 
     <script src="pricing.js"></script>
-    <script src="payment.js"></script>
 </body>
 </html>

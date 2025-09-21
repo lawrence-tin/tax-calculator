@@ -24,22 +24,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
+    // Remove the test plan form listener
     const testPlanForm = document.getElementById('test-plan-form');
     if (testPlanForm) {
-        testPlanForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const selectedPlan = document.getElementById('test-plan').value;
-            fetch('/api/test/set-plan', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ plan: selectedPlan })
-            })
-            .then(response => response.json())
-            .then(data => {
-                alert(data.message);
-                window.location.href = '/account.html';
-            });
-        });
+        testPlanForm.remove(); // Remove the element from the DOM
     }
 
     const tabs = document.querySelectorAll('.pricing-tab');
@@ -81,9 +69,78 @@ document.addEventListener('DOMContentLoaded', function () {
     const allPurchaseButtons = document.querySelectorAll('.price-card button');
     allPurchaseButtons.forEach(button => {
         const priceCard = button.closest('.price-card');
+        const priceId = priceCard.dataset.priceId;
+        let planName = '';
+        let credits = 0;
+
+        switch (priceId) {
+            case 'price_123_starter':
+                planName = 'credits_starter';
+                credits = 10;
+                break;
+            case 'price_123_value':
+                planName = 'credits_value';
+                credits = 50;
+                break;
+            case 'price_123_power':
+                planName = 'credits_power';
+                credits = 250;
+                break;
+            case 'price_123_freemium':
+                planName = 'freemium';
+                credits = 0;
+                break;
+            case 'price_123_solo':
+                planName = 'solo';
+                credits = 300;
+                break;
+            case 'price_123_firm':
+                planName = 'firm';
+                credits = 500;
+                break;
+            case 'price_123_lifetime':
+                planName = 'lifetime';
+                credits = -1;
+                break;
+        }
+
+        button.addEventListener('click', () => {
+            fetch('/api/user-status')
+                .then(response => response.json())
+                .then(statusData => {
+                    if (!statusData.loggedIn) {
+                        alert('You must be logged in to select a plan.');
+                        return;
+                    }
+
+                    console.log('Sending request to /api/set-plan-bypass-payment with:', { plan: planName, credits: credits });
+                    fetch('/api/set-plan-bypass-payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ plan: planName, credits: credits })
+                    })
+                    .then(response => {
+                        console.log('Server response:', response);
+                        if (!response.ok) {
+                            return response.json().then(err => {
+                                throw new Error(err.error || 'Unknown error');
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        alert(data.message);
+                        window.location.href = '/account.html';
+                    })
+                    .catch(error => {
+                        console.error('Error setting plan:', error);
+                        alert(`Error setting plan: ${error.message}. Please try again.`);
+                    });
+                });
+        });
+
         const priceElement = priceCard.querySelector('.price');
         if (priceElement) {
-            // Extract the number from the price string (e.g., "R150" -> 150)
             const priceText = priceElement.textContent;
             const price = priceText.replace(/[^0-9]/g, '');
             if (price) {
@@ -116,4 +173,4 @@ document.addEventListener('DOMContentLoaded', function () {
             firmButton.dataset.price = monthlyPrices.firm;
         }
     });
-});
+    });

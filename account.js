@@ -9,6 +9,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const authButtons = document.querySelector('.auth-buttons');
     const accountInfo = document.querySelector('.account-info');
 
+    let userPlan = '';
+    let subUsers = [];
+    const allocatedCreditsGroup = document.getElementById('allocated-credits-group');
+
     fetch('/api/user')
         .then(response => {
             if (!response.ok) {
@@ -22,10 +26,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (creditsLeftEl) {
                 creditsLeftEl.textContent = `Credits: ${data.credits}`;
             }
+            userPlan = data.plan;
 
             // Show user management card if user has a plan that allows it
-            if (data.plan === 'firm' || data.plan === 'lifetime') {
+            if (data.plan.toLowerCase() === 'firm' || data.plan.toLowerCase() === 'lifetime') {
                 userManagementCard.style.display = 'block';
+                if (data.plan.toLowerCase() === 'lifetime') {
+                    allocatedCreditsGroup.style.display = 'none';
+                }
                 fetchUsers();
             }
 
@@ -49,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fetch('/api/account/users')
             .then(response => response.json())
             .then(users => {
+                subUsers = users;
                 renderUsers(users);
             });
     }
@@ -58,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
         users.forEach(user => {
             const li = document.createElement('li');
             li.innerHTML = `
-                <span>${user.email} (Credits: ${user.credits})</span>
+                <span>${user.email} (Credits: ${user.credits === -1 ? 'Unlimited' : user.credits})</span>
                 <button class="btn btn-danger remove-user-btn" data-user-id="${user.id}">Remove</button>
             `;
             userList.appendChild(li);
@@ -67,8 +76,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     addUserForm.addEventListener('submit', e => {
         e.preventDefault();
+
+        const maxUsers = userPlan.toLowerCase() === 'firm' ? 5 : 10;
+        if (userList.children.length >= maxUsers) {
+            alert(`You have reached the maximum number of users for your plan.`);
+            return;
+        }
+
         const newUserEmail = document.getElementById('new-user-email').value;
-        const allocatedCredits = parseInt(document.getElementById('allocated-credits').value);
+        let allocatedCredits = 0;
+        if (userPlan.toLowerCase() === 'firm') {
+            allocatedCredits = parseInt(document.getElementById('allocated-credits').value);
+            const totalAllocatedCredits = subUsers.reduce((total, user) => total + user.credits, 0);
+            if (totalAllocatedCredits + allocatedCredits > 500) {
+                alert('With this allocation, you will exceed the 500 credits limit for your Firm plan.');
+                return;
+            }
+        } else if (userPlan.toLowerCase() === 'lifetime') {
+            allocatedCredits = -1; // Unlimited credits
+        }
 
         fetch('/api/account/users', {
             method: 'POST',
