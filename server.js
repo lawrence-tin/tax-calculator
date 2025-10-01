@@ -691,50 +691,7 @@ app.delete('/api/account/delete', async (req, res) => {
 
 
 
-app.post('/api/test/set-plan', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).json({ error: 'Not authenticated' });
-    }
 
-    const { plan } = req.body;
-    const usersFilePath = path.join(__dirname, 'users.json');
-    let users = [];
-
-    try {
-        const data = await fs.readFile(usersFilePath, 'utf8');
-        users = JSON.parse(data);
-    } catch (readError) {
-        console.error('Error reading users.json:', readError);
-        return res.status(500).json({ error: 'Error reading user data' });
-    }
-
-    const userIndex = users.findIndex(u => u.username === req.session.userId);
-
-    if (userIndex === -1) {
-        return res.status(404).json({ error: 'User not found' });
-    }
-
-    users[userIndex].plan = plan;
-
-    switch (plan) {
-        case 'freemium':
-            users[userIndex].credits = 0;
-            break;
-        case 'solo':
-            users[userIndex].credits = 10;
-            break;
-        case 'firm':
-            users[userIndex].credits = 50;
-            break;
-        case 'lifetime':
-            users[userIndex].credits = 1000;
-            break;
-    }
-
-    await fs.writeFile(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
-
-    res.status(200).json({ message: `Plan set to ${plan}` });
-});
 
 
 
