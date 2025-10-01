@@ -1009,55 +1009,42 @@ input:checked + .slider:before {
     color: inherit;
 }
 
-@media (max-width: 992px) {
-    .header-left {
-        flex: 1;
-    }
-
-    .header-right {
-        justify-content: flex-end;
-    }
-
-    nav ul {
-        display: none; /* Hide nav links by default */
-    }
-
-    .auth-buttons {
-        display: none; /* Hide auth buttons in header on small screens */
-    }
-
-    .hamburger-menu {
-        display: block;
-    }
-
-    nav.responsive {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        background: white;
-        width: 100%;
-        box-shadow: var(--shadow-md);
-    }
-
-    nav.responsive ul {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 1rem 0;
-    }
-
-    nav.responsive ul li {
-        padding: 1rem 0;
-    }
+.cookie-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #333;
+    color: #fff;
+    padding: 15px;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    z-index: 1000;
 }
 
-@media (max-width: 768px) {
-    .logo h1 {
-        font-size: 1.5rem;
-    }
+.cookie-banner p {
+    margin: 0;
+    font-size: 0.9em;
 }
 
-.price-card[data-price-id="price_123_solo"] .original-price,
-.price-card[data-price-id="price_123_firm"] .original-price {
-    color: var(--gray-600) !important;
+.cookie-banner a {
+    color: #0DB3A6;
+    text-decoration: underline;
+}
+
+.cookie-banner .btn {
+    background-color: #0DB3A6;
+    color: #fff;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.cookie-banner .btn:hover {
+    background-color: #098a7e;
 }

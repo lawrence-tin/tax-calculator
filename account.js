@@ -124,4 +124,46 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     });
+
+    const viewDataBtn = document.getElementById('view-data-btn');
+    const userDataDisplay = document.getElementById('user-data-display');
+    const userDataJson = document.getElementById('user-data-json');
+    const deleteAccountBtn = document.getElementById('delete-account-btn');
+
+    if (viewDataBtn) {
+        viewDataBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/user');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch user data');
+                }
+                const userData = await response.json();
+                userDataJson.textContent = JSON.stringify(userData, null, 2);
+                userDataDisplay.style.display = 'block';
+            } catch (error) {
+                console.error('Error viewing user data:', error);
+                alert('Could not fetch your data. Please try again later.');
+            }
+        });
+    }
+
+    if (deleteAccountBtn) {
+        deleteAccountBtn.addEventListener('click', async () => {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                try {
+                    const response = await fetch('/api/account/delete', {
+                        method: 'DELETE'
+                    });
+                    if (!response.ok) {
+                        throw new Error('Failed to delete account');
+                    }
+                    alert('Your account has been successfully deleted.');
+                    window.location.href = '/'; // Redirect to home page
+                } catch (error) {
+                    console.error('Error deleting account:', error);
+                    alert('Could not delete your account. Please try again later.');
+                }
+            }
+        });
+    }
 });

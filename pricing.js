@@ -104,37 +104,41 @@ document.addEventListener('DOMContentLoaded', function () {
                 break;
         }
 
-        button.addEventListener('click', () => {
+        button.addEventListener('click', function () {
+            const priceCard = this.closest('.price-card');
+            const itemName = priceCard.querySelector('h4').textContent;
+            const priceText = priceCard.querySelector('.price').textContent;
+            const amount = priceText.replace(/[^0-9.]/g, '');
+
+            // Check if user is logged in before proceeding
             fetch('/api/user-status')
                 .then(response => response.json())
-                .then(statusData => {
-                    if (!statusData.loggedIn) {
-                        alert('You must be logged in to select a plan.');
+                .then(data => {
+                    if (!data.loggedIn) {
+                        alert('You need to be logged in to make a purchase.');
+                        // Optionally, redirect to login page or open login modal
                         return;
                     }
 
-                    console.log('Sending request to /api/set-plan-bypass-payment with:', { plan: planName, credits: credits });
-                    fetch('/api/set-plan-bypass-payment', {
+                    // If logged in, proceed to generate payment form
+                    fetch('/api/generate-payment-form', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ plan: planName, credits: credits })
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            amount: amount,
+                            itemName: itemName,
+                        }),
                     })
-                    .then(response => {
-                        console.log('Server response:', response);
-                        if (!response.ok) {
-                            return response.json().then(err => {
-                                throw new Error(err.error || 'Unknown error');
-                            });
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        alert(data.message);
-                        window.location.href = '/account.html';
+                    .then(response => response.text())
+                    .then(formHtml => {
+                        document.body.innerHTML += formHtml;
+                        document.getElementById('payfast-form').submit();
                     })
                     .catch(error => {
-                        console.error('Error setting plan:', error);
-                        alert(`Error setting plan: ${error.message}. Please try again.`);
+                        console.error('Error:', error);
+                        alert('An error occurred while preparing your payment. Please try again.');
                     });
                 });
         });

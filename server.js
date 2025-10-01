@@ -2,9 +2,11 @@ const express = require('express');
 require('dotenv').config();
 const rateLimit = require('express-rate-limit');
 const path = require('path');
-const fs = require('fs').promises; // For file system operations
+
 const bcrypt = require('bcrypt'); // For password hashing
 const session = require('express-session'); // For session management
+const pool = require('./db'); // For database connection
+const { logEvent } = require('./utils/auditLogger'); // For audit logging
 
 const app = express();
 app.set('trust proxy', 1); // Enable trust proxy
@@ -20,7 +22,7 @@ app.use(express.static(path.join(__dirname)));
 
 // Session Middleware
 app.use(session({
-    secret: 'your_secret_key', // Replace with a strong secret in production
+    secret: process.env.SESSION_SECRET, // Use environment variable for secret
     resave: false,
     saveUninitialized: false,
     cookie: { maxAge: 1000 * 60 * 60 * 24 } // 24 hours
@@ -216,57 +218,56 @@ app.post('/api/payfast-itn', async (req, res) => {
             return res.status(400).send('Error');
         }
 
-        const usersFilePath = path.join(__dirname, 'users.json');
-        let users = [];
+        const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+        const user = result.rows[0];
 
-        try {
-            const data = await fs.readFile(usersFilePath, 'utf8');
-            users = JSON.parse(data);
-        } catch (readError) {
-            console.error('Error reading users.json:', readError);
-            return res.status(500).send('Error');
-        }
-
-        const userIndex = users.findIndex(u => u.username === username);
-
-        if (userIndex === -1) {
+        if (!user) {
             console.error('ITN Error: User not found.');
             return res.status(404).send('Error');
         }
 
+        let plan = user.plan;
+        let subscriptionEndDate = user.subscription_end_date;
+        let credits = user.credits;
+
         // Update user's plan based on item_name
         if (item_name.includes('Solo Professional')) {
-            users[userIndex].plan = 'solo';
-            const currentEndDate = users[userIndex].subscriptionEndDate ? new Date(users[userIndex].subscriptionEndDate) : new Date();
+            plan = 'solo';
+            const currentEndDate = subscriptionEndDate ? new Date(subscriptionEndDate) : new Date();
             if (item_name.includes('month')) {
                 currentEndDate.setMonth(currentEndDate.getMonth() + 1);
             } else if (item_name.includes('year')) {
                 currentEndDate.setFullYear(currentEndDate.getFullYear() + 1);
             }
-            users[userIndex].subscriptionEndDate = currentEndDate.toISOString();
+            subscriptionEndDate = currentEndDate.toISOString();
         } else if (item_name.includes('Firm')) {
-            users[userIndex].plan = 'firm';
-            const currentEndDate = users[userIndex].subscriptionEndDate ? new Date(users[userIndex].subscriptionEndDate) : new Date();
+            plan = 'firm';
+            const currentEndDate = subscriptionEndDate ? new Date(subscriptionEndDate) : new Date();
             if (item_name.includes('month')) {
                 currentEndDate.setMonth(currentEndDate.getMonth() + 1);
             } else if (item_name.includes('year')) {
                 currentEndDate.setFullYear(currentEndDate.getFullYear() + 1);
             }
-            users[userIndex].subscriptionEndDate = currentEndDate.toISOString();
+            subscriptionEndDate = currentEndDate.toISOString();
         } else if (item_name.includes('Credits')) {
             const creditsPurchased = parseInt(item_name.split(' ')[0]);
-            users[userIndex].credits += creditsPurchased;
+            credits += creditsPurchased;
         } else if (item_name.includes('Lifetime')) {
-            users[userIndex].plan = 'lifetime';
-            users[userIndex].subscriptionEndDate = '9999-12-31T23:59:59.999Z'; // A far-future date
+            plan = 'lifetime';
+            subscriptionEndDate = '9999-12-31T23:59:59.999Z'; // A far-future date
         }
 
+        await pool.query(
+            'UPDATE users SET plan = $1, subscription_end_date = $2, credits = $3 WHERE username = $4',
+            [plan, subscriptionEndDate, credits, username]
+        );
 
-        await fs.writeFile(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
+        await logEvent(username, 'PLAN_UPDATED', { item_name, new_plan: plan, new_credits: credits, ip: req.ip });
 
         res.status(200).send('OK');
     } catch (error) {
         console.error('ITN Error:', error.message);
+        await logEvent(username, 'PLAN_UPDATE_FAILURE', { item_name, reason: error.message, ip: req.ip });
         res.status(500).send('Error');
     }
 });
@@ -289,29 +290,22 @@ async function checkAccess(req, res, next) {
     }
 
     try {
-        const usersFilePath = path.join(__dirname, 'users.json');
-        const data = await fs.readFile(usersFilePath, 'utf8');
-        let users = JSON.parse(data);
-        const userIndex = users.findIndex(u => u.username === req.session.userId);
-
-        if (userIndex === -1) {
-            return res.status(401).json({ error: 'Invalid user.' });
-        }
-        
-        const user = users.find(u => u.username === req.session.userId);
+        const result = await pool.query('SELECT * FROM users WHERE username = $1', [req.session.userId]);
+        const user = result.rows[0];
 
         if (!user) {
             return res.status(401).json({ error: 'Invalid user.' });
         }
-        
+
         // Determine which user's credits to check/deduct
         let targetUser = user;
         if (user.parent_user) {
-            // If it's a sub-user, find the actual sub-user entry in the main array
-            targetUser = users.find(u => u.username === user.username && u.parent_user === user.parent_user);
-            if (!targetUser) {
-                return res.status(401).json({ error: 'Invalid sub-user.' });
+            const parentResult = await pool.query('SELECT * FROM users WHERE username = $1', [user.parent_user]);
+            const parentUser = parentResult.rows[0];
+            if (!parentUser) {
+                return res.status(401).json({ error: 'Invalid parent user.' });
             }
+            targetUser = parentUser;
         }
 
         if (targetUser.plan === 'freemium' && targetUser.credits <= 0) {
@@ -319,14 +313,14 @@ async function checkAccess(req, res, next) {
         }
 
         if (targetUser.plan === 'solo' || targetUser.plan === 'firm' || targetUser.plan === 'lifetime') {
-            if (targetUser.subscriptionEndDate && new Date(targetUser.subscriptionEndDate) > new Date()) {
+            if (targetUser.subscription_end_date && new Date(targetUser.subscription_end_date) > new Date()) {
                 return next();
             }
         }
-        
+
         if (targetUser.credits > 0) {
-            targetUser.credits -= 1;
-            await fs.writeFile(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
+            await pool.query('UPDATE users SET credits = credits - 1 WHERE username = $1', [targetUser.username]);
+            await logEvent(req.session.userId, 'CALCULATION_USED', { type: 'backward', targetUser: targetUser.username, ip: req.ip });
             return next();
         }
 
@@ -348,6 +342,21 @@ app.post('/api/calculate', checkAccess, (req, res) => {
         travelAllowance,
         netSalary
     } = req.body;
+
+    // Server-side validation for common inputs
+    const validTaxYears = ['2026', '2025', '2024'];
+    const validSalaryPeriods = ['monthly', 'weekly', 'biweekly', 'yearly'];
+    const validAges = ['under65', '65to75', 'over75'];
+
+    if (!validTaxYears.includes(taxYear)) {
+        return res.status(400).json({ error: 'Invalid tax year provided.' });
+    }
+    if (!validSalaryPeriods.includes(salaryPeriod)) {
+        return res.status(400).json({ error: 'Invalid salary period provided.' });
+    }
+    if (!validAges.includes(age)) {
+        return res.status(400).json({ error: 'Invalid age category provided.' });
+    }
 
     if (calculationType === 'forward') {
         if (isNaN(basicSalary) || basicSalary <= 0) {
@@ -380,42 +389,33 @@ app.post('/api/signup', async (req, res) => {
         return res.status(400).json({ error: 'Username and password are required.' });
     }
 
+    // Basic validation for username (email format) and password strength
+    const emailRegex = /^[^\s@]+@^[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(username)) {
+        return res.status(400).json({ error: 'Invalid username format. Please use a valid email address.' });
+    }
+
+    if (password.length < 8) {
+        return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+    }
+    // Add more password complexity rules if desired (e.g., regex for uppercase, lowercase, number, special char)
+
     try {
-        const usersFilePath = path.join(__dirname, 'users.json');
-        let users = [];
-
-        // Read existing users
-        try {
-            const data = await fs.readFile(usersFilePath, 'utf8');
-            users = JSON.parse(data);
-        } catch (readError) {
-            // If file doesn't exist or is empty, start with an empty array
-            if (readError.code === 'ENOENT' || readError instanceof SyntaxError) {
-                users = [];
-            } else {
-                console.error('Error reading users.json:', readError);
-                return res.status(500).json({ error: 'Internal server error.' });
-            }
-        }
-
         // Check for duplicate username
-        if (users.some(user => user.username === username)) {
+        const userExists = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+        if (userExists.rows.length > 0) {
             return res.status(409).json({ error: 'Username already exists.' });
         }
 
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10); // 10 salt rounds
 
-        users.push({
-            username,
-            password: hashedPassword,
-            plan: 'freemium',
-            credits: 0,
-            subscriptionEndDate: null
-        });
+        // Insert new user into the database
+        const newUser = await pool.query(
+            'INSERT INTO users (username, password) VALUES ($1, $2) RETURNING *'
+            , [username, hashedPassword]);
 
-        // Write updated users back to file
-        await fs.writeFile(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
+        await logEvent(username, 'ACCOUNT_CREATED', { ip: req.ip });
 
         res.status(201).json({ message: 'Account created successfully!' });
 
@@ -433,47 +433,25 @@ app.post('/api/login', async (req, res) => {
     }
 
     try {
-        const usersFilePath = path.join(__dirname, 'users.json');
-        let users = [];
+        // Find user
+        const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+        const user = result.rows[0];
 
-        // Read existing users
-        try {
-            const data = await fs.readFile(usersFilePath, 'utf8');
-            users = JSON.parse(data);
-        } catch (readError) {
-            // If file doesn't exist or is empty, no users to check against
-            if (readError.code === 'ENOENT' || readError instanceof SyntaxError) {
-                users = [];
-            } else {
-                console.error('Error reading users.json:', readError);
-                return res.status(500).json({ error: 'Internal server error.' });
-            }
+        if (!user) {
+            await logEvent(username, 'LOGIN_FAILURE', { reason: 'User not found', ip: req.ip });
+            return res.status(401).json({ error: 'Invalid username or password.' });
         }
 
-        // Find user
-        let user = users.find(u => u.username === username);
-
-        // If not a main user, check if it's a sub-user
-        if (!user) {
-            user = users.find(u => u.parent_user && u.username === username);
-            if (user) {
-                // For sub-users, password is not hashed in this simplified model
-                if (password !== user.password) {
-                    return res.status(401).json({ error: 'Invalid username or password.' });
-                }
-            } else {
-                return res.status(401).json({ error: 'Invalid username or password.' });
-            }
-        } else {
-            // Compare password for main users
-            const passwordMatch = await bcrypt.compare(password, user.password);
-            if (!passwordMatch) {
-                return res.status(401).json({ error: 'Invalid username or password.' });
-            }
+        // Compare password
+        const passwordMatch = await bcrypt.compare(password, user.password);
+        if (!passwordMatch) {
+            await logEvent(username, 'LOGIN_FAILURE', { reason: 'Incorrect password', ip: req.ip });
+            return res.status(401).json({ error: 'Invalid username or password.' });
         }
 
         // Set session
         req.session.userId = user.username;
+        await logEvent(user.username, 'LOGIN_SUCCESS', { ip: req.ip });
         res.status(200).json({ message: 'Login successful!', credits: user.credits });
 
     } catch (error) {
@@ -499,10 +477,8 @@ app.get('/api/user-status', async (req, res) => {
     }
 
     try {
-        const usersFilePath = path.join(__dirname, 'users.json');
-        const data = await fs.readFile(usersFilePath, 'utf8');
-        const users = JSON.parse(data);
-        const user = users.find(u => u.username === req.session.userId);
+        const result = await pool.query('SELECT * FROM users WHERE username = $1', [req.session.userId]);
+        const user = result.rows[0];
 
         if (!user) {
             return res.json({ loggedIn: false });
@@ -513,7 +489,7 @@ app.get('/api/user-status', async (req, res) => {
             username: user.username,
             plan: user.plan,
             credits: user.credits,
-            subscriptionEndDate: user.subscriptionEndDate
+            subscriptionEndDate: user.subscription_end_date
         });
     } catch (error) {
         console.error('Error getting user status:', error);
@@ -540,10 +516,8 @@ app.get('/api/user', async (req, res) => {
     }
 
     try {
-        const usersFilePath = path.join(__dirname, 'users.json');
-        const data = await fs.readFile(usersFilePath, 'utf8');
-        const users = JSON.parse(data);
-        const user = users.find(u => u.username === req.session.userId);
+        const result = await pool.query('SELECT * FROM users WHERE username = $1', [req.session.userId]);
+        const user = result.rows[0];
 
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
@@ -566,10 +540,8 @@ app.get('/api/account/users', async (req, res) => {
     }
 
     try {
-        const usersFilePath = path.join(__dirname, 'users.json');
-        const data = await fs.readFile(usersFilePath, 'utf8');
-        const users = JSON.parse(data);
-        const user = users.find(u => u.username === req.session.userId);
+        const result = await pool.query('SELECT sub_users FROM users WHERE username = $1', [req.session.userId]);
+        const user = result.rows[0];
 
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
@@ -588,56 +560,55 @@ app.post('/api/account/users', async (req, res) => {
     }
 
     const { email, allocatedCredits } = req.body;
-    const usersFilePath = path.join(__dirname, 'users.json');
-    let users = [];
 
     try {
-        const data = await fs.readFile(usersFilePath, 'utf8');
-        users = JSON.parse(data);
-    } catch (readError) {
-        console.error('Error reading users.json:', readError);
-        return res.status(500).json({ error: 'Error reading user data' });
+        const result = await pool.query('SELECT * FROM users WHERE username = $1', [req.session.userId]);
+        const user = result.rows[0];
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        if (user.credits < allocatedCredits) {
+            return res.status(400).json({ error: 'Not enough credits' });
+        }
+
+        // Generate a temporary password for the sub-user
+        const tempPassword = Math.random().toString(36).substring(2, 15);
+        const hashedPassword = await bcrypt.hash(tempPassword, 10);
+
+        // Create a new user entry for the sub-user
+        const newSubUser = {
+            username: email, // Using email as username for sub-users
+            password: hashedPassword, // Store hashed password
+            plan: 'sub_user', // A new plan type for sub-users
+            credits: allocatedCredits,
+            parent_user: user.username // Link to the superuser
+        };
+
+        // Add the new sub-user to the main users array
+        await pool.query(
+            'INSERT INTO users (username, password, plan, credits, parent_user) VALUES ($1, $2, $3, $4, $5)',
+            [newSubUser.username, newSubUser.password, newSubUser.plan, newSubUser.credits, newSubUser.parent_user]
+        );
+
+        // Deduct credits from superuser and add sub-user to the superuser's sub_users array
+        const subUsers = user.sub_users || [];
+        subUsers.push({ id: Date.now(), email, credits: allocatedCredits });
+
+        await pool.query(
+            'UPDATE users SET credits = credits - $1, sub_users = $2 WHERE username = $3',
+            [allocatedCredits, JSON.stringify(subUsers), user.username]
+        );
+
+        await logEvent(user.username, 'SUB_USER_CREATED', { sub_user_email: email, allocated_credits: allocatedCredits, ip: req.ip });
+
+        res.status(201).json({ newSubUser: { ...newSubUser, password: tempPassword } });
+    } catch (error) {
+        console.error('Error creating sub-user:', error);
+        await logEvent(req.session.userId, 'SUB_USER_CREATION_FAILURE', { sub_user_email: email, reason: error.message, ip: req.ip });
+        res.status(500).json({ error: 'Internal server error' });
     }
-
-    const userIndex = users.findIndex(u => u.username === req.session.userId);
-
-    if (userIndex === -1) {
-        return res.status(404).json({ error: 'User not found' });
-    }
-
-    if (users[userIndex].credits < allocatedCredits) {
-        return res.status(400).json({ error: 'Not enough credits' });
-    }
-
-    if (!users[userIndex].sub_users) {
-        users[userIndex].sub_users = [];
-    }
-
-    // Generate a temporary password for the sub-user
-    const tempPassword = Math.random().toString(36).substring(2, 15);
-    const hashedPassword = await bcrypt.hash(tempPassword, 10);
-
-    // Create a new user entry for the sub-user
-    const newSubUser = {
-        username: email, // Using email as username for sub-users
-        password: hashedPassword, // Store hashed password
-        plan: 'sub_user', // A new plan type for sub-users
-        credits: allocatedCredits,
-        parent_user: users[userIndex].username // Link to the superuser
-    };
-
-    // Deduct credits from superuser
-    users[userIndex].credits -= allocatedCredits;
-
-    // Add sub-user to the superuser's sub_users array
-    users[userIndex].sub_users.push({ id: Date.now(), email, credits: allocatedCredits });
-
-    // Add the new sub-user to the main users array
-    users.push(newSubUser);
-
-    await fs.writeFile(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
-
-    res.status(201).json({ newSubUser: { ...newSubUser, password: tempPassword } });
 });
 
 app.delete('/api/account/users/:id', async (req, res) => {
@@ -646,58 +617,79 @@ app.delete('/api/account/users/:id', async (req, res) => {
     }
 
     const { id } = req.params;
-    const usersFilePath = path.join(__dirname, 'users.json');
-    let users = [];
 
     try {
-        const data = await fs.readFile(usersFilePath, 'utf8');
-        users = JSON.parse(data);
-    } catch (readError) {
-        console.error('Error reading users.json:', readError);
-        return res.status(500).json({ error: 'Error reading user data' });
+        const result = await pool.query('SELECT * FROM users WHERE username = $1', [req.session.userId]);
+        const superUser = result.rows[0];
+
+        if (!superUser) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        const subUsers = superUser.sub_users || [];
+        const subUserToRemoveRef = subUsers.find(u => u.id === parseInt(id));
+
+        if (!subUserToRemoveRef) {
+            return res.status(404).json({ error: `Sub-user not found in parent's list` });
+        }
+
+        const subUserResult = await pool.query('SELECT * FROM users WHERE username = $1 AND parent_user = $2', [subUserToRemoveRef.email, superUser.username]);
+        const subUserMain = subUserResult.rows[0];
+
+        if (!subUserMain) {
+            return res.status(404).json({ error: 'Sub-user not found in main user list' });
+        }
+
+        // Add remaining credits back to superuser
+        const updatedCredits = superUser.credits + subUserMain.credits;
+
+        // Remove sub-user from superuser's sub_users array
+        const updatedSubUsers = subUsers.filter(u => u.id !== parseInt(id));
+
+        // Update superuser
+        await pool.query(
+            'UPDATE users SET credits = $1, sub_users = $2 WHERE username = $3',
+            [updatedCredits, JSON.stringify(updatedSubUsers), superUser.username]
+        );
+
+        // Remove sub-user from the main users array
+        await pool.query('DELETE FROM users WHERE username = $1 AND parent_user = $2', [subUserToRemoveRef.email, superUser.username]);
+
+        await logEvent(superUser.username, 'SUB_USER_DELETED', { sub_user_email: subUserToRemoveRef.email, credits_returned: subUserMain.credits, ip: req.ip });
+
+        res.status(200).json({ message: `User ${subUserMain.username} removed and credits returned to parent.` });
+    } catch (error) {
+        console.error('Error deleting sub-user:', error);
+        await logEvent(req.session.userId, 'SUB_USER_DELETION_FAILURE', { sub_user_id: id, reason: error.message, ip: req.ip });
+        res.status(500).json({ error: 'Internal server error' });
     }
-
-    const userIndex = users.findIndex(u => u.username === req.session.userId);
-
-    if (userIndex === -1) {
-        return res.status(404).json({ error: 'User not found' });
-    }
-
-    const superUser = users[userIndex];
-
-    if (!superUser.sub_users) {
-        superUser.sub_users = [];
-    }
-
-    // Find the sub-user to be removed from the superuser's sub_users array
-    const subUserToRemoveRef = superUser.sub_users.find(u => u.id === parseInt(id));
-
-    if (!subUserToRemoveRef) {
-        return res.status(404).json({ error: `Sub-user not found in parent's list` });
-    }
-
-    // Find the actual sub-user entry in the main users array
-    const subUserMainIndex = users.findIndex(u => u.username === subUserToRemoveRef.email && u.parent_user === superUser.username);
-
-    if (subUserMainIndex === -1) {
-        return res.status(404).json({ error: 'Sub-user not found in main user list' });
-    }
-
-    const subUserMain = users[subUserMainIndex];
-
-    // Add remaining credits back to superuser
-    superUser.credits += subUserMain.credits;
-
-    // Remove sub-user from superuser's sub_users array
-    superUser.sub_users = superUser.sub_users.filter(u => u.id !== parseInt(id));
-
-    // Remove sub-user from the main users array
-    users.splice(subUserMainIndex, 1);
-
-    await fs.writeFile(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
-
-    res.status(200).json({ message: `User ${subUserMain.username} removed and credits returned to parent.` });
 });
+
+app.delete('/api/account/delete', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    try {
+        const username = req.session.userId;
+        await pool.query('DELETE FROM users WHERE username = $1', [username]);
+        req.session.destroy(async err => {
+            if (err) {
+                console.error('Error destroying session after account deletion:', err);
+                await logEvent(username, 'ACCOUNT_DELETION_FAILURE', { reason: 'Session destruction failed', ip: req.ip });
+                return res.status(500).json({ error: 'Error deleting account.' });
+            }
+            await logEvent(username, 'ACCOUNT_DELETED', { ip: req.ip });
+            res.status(200).json({ message: 'Account successfully deleted.' });
+        });
+    } catch (error) {
+        console.error('Error deleting account:', error);
+        await logEvent(req.session.userId, 'ACCOUNT_DELETION_FAILURE', { reason: error.message, ip: req.ip });
+        res.status(500).json({ error: 'Internal server error during account deletion.' });
+    }
+});
+
+
 
 app.post('/api/test/set-plan', async (req, res) => {
     if (!req.session.userId) {
@@ -744,39 +736,19 @@ app.post('/api/test/set-plan', async (req, res) => {
     res.status(200).json({ message: `Plan set to ${plan}` });
 });
 
-app.post('/api/set-plan-bypass-payment', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).json({ error: 'Not authenticated' });
-    }
 
-    const { plan, credits } = req.body;
-    const usersFilePath = path.join(__dirname, 'users.json');
-    let users = [];
-
-    try {
-        const data = await fs.readFile(usersFilePath, 'utf8');
-        users = JSON.parse(data);
-    } catch (readError) {
-        console.error('Error reading users.json:', readError);
-        return res.status(500).json({ error: 'Error reading user data' });
-    }
-
-    const userIndex = users.findIndex(u => u.username === req.session.userId);
-
-    if (userIndex === -1) {
-        return res.status(404).json({ error: 'User not found' });
-    }
-
-    users[userIndex].plan = plan;
-    users[userIndex].credits = credits;
-
-    await fs.writeFile(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
-
-    res.status(200).json({ message: `Plan set to ${plan} with ${credits} credits.` });
-});
 
 
 // --- Server ---
+
+// Test the database connection
+pool.query('SELECT NOW()', (err, res) => {
+  if (err) {
+    console.error('Error connecting to the database', err.stack);
+  } else {
+    console.log('Database connected successfully');
+  }
+});
 
 app.listen(port, () => {
     console.log(`Server running at http://localhost:${port}`);

@@ -75,6 +75,21 @@
                         </form>
                     </div>
                 </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Data Management</h2>
+                    </div>
+                    <div class="card-body">
+                        <p>Here you can manage your personal data stored with us.</p>
+                        <button id="view-data-btn" class="btn btn-secondary">View My Data</button>
+                        <div id="user-data-display" style="display: none; margin-top: 1rem; background-color: var(--gray-100); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;">
+                            <pre id="user-data-json"></pre>
+                        </div>
+                        <button id="delete-account-btn" class="btn btn-danger" style="margin-top: 1rem;">Delete My Account</button>
+                        <p style="font-size: 0.85em; color: var(--gray-600); margin-top: 0.5rem;">Deleting your account is permanent and will remove all your data.</p>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -87,7 +102,7 @@
                     <span>ProTax Calculator</span>
                 </div>
                 <p class="disclaimer">This calculator is for informational purposes only. While we strive for accuracy, please consult a tax professional for advice specific to your situation.</p>
-                <p class="copyright">© 2025 ProTax Calculator. All rights reserved.</p>
+                <p class="copyright">© 2025 ProTax Calculator. All rights reserved. <a href="/privacy.html">Privacy Policy</a></p>
             </div>
         </div>
     </footer>

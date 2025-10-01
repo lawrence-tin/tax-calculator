@@ -266,4 +266,40 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // Cookie Consent Logic
+    const cookieBanner = document.getElementById('cookie-consent-banner');
+    const acceptCookiesBtn = document.getElementById('accept-cookies');
+
+    if (cookieBanner && !localStorage.getItem('cookieConsent')) {
+        cookieBanner.style.display = 'flex';
+    }
+
+    if (acceptCookiesBtn) {
+        acceptCookiesBtn.addEventListener('click', () => {
+            localStorage.setItem('cookieConsent', 'accepted');
+            if (cookieBanner) cookieBanner.style.display = 'none';
+        });
+    }
 });
+
+// --- Auth UI Update Logic ---
+// This part is now handled in auth.js
+// We keep this function here for now to avoid breaking anything, but it will be removed later.
+function updateAuthUI(isLoggedIn, credits) {
+    const authButtons = document.querySelector('.auth-buttons');
+    const accountInfo = document.querySelector('.account-info');
+    const logoutBtn = document.getElementById('logout-btn');
+    const creditsLeft = document.getElementById('credits-left');
+
+    if (isLoggedIn) {
+        if(authButtons) authButtons.style.display = 'none';
+        if(accountInfo) accountInfo.style.display = 'flex';
+        if(logoutBtn) logoutBtn.style.display = 'block';
+        if(creditsLeft) creditsLeft.textContent = `Credits: ${credits}`;
+    } else {
+        if(authButtons) authButtons.style.display = 'flex';
+        if(accountInfo) accountInfo.style.display = 'none';
+        if(logoutBtn) logoutBtn.style.display = 'none';
+    }
+}
